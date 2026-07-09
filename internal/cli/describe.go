@@ -48,6 +48,13 @@ func printDetail(d *ipc.AppDetail) {
 	row("state", colorState(s.State))
 	row("command", spec.Command)
 	row("directory", spec.Dir)
+	if spec.ConfigFile != "" {
+		flag := spec.ConfigFlag
+		if flag == "" {
+			flag = "-config"
+		}
+		row("config file", fmt.Sprintf("%s %s", flag, spec.ConfigFile))
+	}
 	if s.PID > 0 {
 		row("pid", fmt.Sprintf("%d", s.PID))
 		row("cpu", fmt.Sprintf("%.1f%%", s.CPUPercent))

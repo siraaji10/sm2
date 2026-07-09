@@ -76,6 +76,11 @@ type AppSpec struct {
 	WatchPaths     []string `json:"watch_paths,omitempty"`
 	IgnoreWatch    []string `json:"ignore_watch,omitempty"`
 	CronRestart    string   `json:"cron_restart,omitempty"`
+
+	// Config file passed to the app on launch: the agent appends
+	// "<ConfigFlag> <ConfigFile>" to Command (e.g. "-config /etc/app.json").
+	ConfigFile string `json:"config_file,omitempty"`
+	ConfigFlag string `json:"config_flag,omitempty"` // flag token; defaults to "-config"
 }
 
 // Response is the agent's reply to a Request.

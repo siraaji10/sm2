@@ -64,6 +64,7 @@ sm2 start abdorizak.dev --restart always -- npm run start
 sm2 start billing-api -i 3 -- ./billing-server
 sm2 start email-worker --restart on-failure -- python worker.py
 sm2 start cache -- redis-server --port 6380
+sm2 start partner-svc --restart always -c /opt/svc/config.json -- ./mfspartnerservice
 sm2 start nightly-report --cron-restart "0 3 * * *" -- ./report.sh
 sm2 start landing --watch --dir /srv/landing -- npm run dev
 sm2 start metrics --max-memory-restart 300M --namespace infra -- ./metrics
@@ -170,6 +171,29 @@ notifications:
     enabled: true
     webhook: "https://discord.com/api/webhooks/…"
 ```
+
+### Config file for the app
+
+Many services take their own config file as a launch argument. Pass it with
+`--config` / `-c` instead of hand-building the command:
+
+```sh
+sm2 start api --restart always -c /etc/api/config.json -- ./api
+# launches: ./api -config /etc/api/config.json
+```
+
+The flag token defaults to `-config`. If your app expects a different one, set
+`--config-flag`:
+
+```sh
+sm2 start api -c ./app.yaml --config-flag --config -- ./api   # ./api --config ./app.yaml
+```
+
+sm2 resolves the path to an absolute location and **fails immediately if the
+file is missing** (so a bad path never silently crash-loops the app). The
+setting is stored with the app, so it survives `restart`, `save`/`resurrect`
+and reboots. Declaratively, it's `config:` (and optional `config_flag:`) under
+an app in `sm2.yaml`/`sm2.toml`.
 
 ### Environment & reload
 

@@ -33,6 +33,8 @@ func newStartCmd() *cobra.Command {
 		watch         bool
 		ignoreWatch   []string
 		cronRestart   string
+		configFile    string
+		configFlag    string
 	)
 
 	cmd := &cobra.Command{
@@ -42,6 +44,7 @@ func newStartCmd() *cobra.Command {
 		Example: "  sm2 start web -- npm run start\n" +
 			"  sm2 start api -- ./api --port 8080 --restart always\n" +
 			"  sm2 start dash -- yarn start -i 2\n" +
+			"  sm2 start svc --restart always -c /etc/svc/config.json -- ./svc   # pass a config file\n" +
 			"  sm2 start job --cmd \"./job && echo done\"   # --cmd for shell one-liners",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// The command is passed positionally after the name
@@ -70,6 +73,20 @@ func newStartCmd() *cobra.Command {
 			} else if !filepath.IsAbs(workdir) {
 				if abs, err := filepath.Abs(workdir); err == nil {
 					workdir = abs
+				}
+			}
+
+			// Resolve the config file (if any) to an absolute path against the
+			// user's cwd and verify it exists, so a bad path fails here rather
+			// than crashing the app on launch.
+			if configFile != "" {
+				if !filepath.IsAbs(configFile) {
+					if abs, err := filepath.Abs(configFile); err == nil {
+						configFile = abs
+					}
+				}
+				if info, err := os.Stat(configFile); err != nil || info.IsDir() {
+					return fmt.Errorf("config file %q not found", configFile)
 				}
 			}
 
@@ -112,6 +129,8 @@ func newStartCmd() *cobra.Command {
 				Watch:          watch,
 				IgnoreWatch:    ignoreWatch,
 				CronRestart:    cronRestart,
+				ConfigFile:     configFile,
+				ConfigFlag:     configFlag,
 			}
 
 			if instances < 1 {
@@ -153,6 +172,8 @@ func newStartCmd() *cobra.Command {
 	f.BoolVar(&watch, "watch", false, "restart when files change")
 	f.StringArrayVar(&ignoreWatch, "ignore-watch", nil, "path fragment to ignore when watching (repeatable)")
 	f.StringVar(&cronRestart, "cron-restart", "", "restart on a cron schedule (5-field, e.g. \"0 3 * * *\")")
+	f.StringVarP(&configFile, "config", "c", "", "config file to pass to the app (appended as '-config <path>')")
+	f.StringVar(&configFlag, "config-flag", "-config", "flag the app expects for its config file (e.g. --config, -c)")
 	return cmd
 }
 

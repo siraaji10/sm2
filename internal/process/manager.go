@@ -363,7 +363,8 @@ func specEqual(a, b ipc.AppSpec) bool {
 		a.NoAutostart != b.NoAutostart || a.KillTimeoutMs != b.KillTimeoutMs ||
 		a.RestartDelayMs != b.RestartDelayMs || a.ExpBackoff != b.ExpBackoff ||
 		a.MaxMemoryBytes != b.MaxMemoryBytes || a.Watch != b.Watch ||
-		a.CronRestart != b.CronRestart {
+		a.CronRestart != b.CronRestart ||
+		a.ConfigFile != b.ConfigFile || a.ConfigFlag != b.ConfigFlag {
 		return false
 	}
 	return mapsEqual(a.Env, b.Env) && slicesEqual(a.WatchPaths, b.WatchPaths) &&

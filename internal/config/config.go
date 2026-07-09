@@ -50,6 +50,9 @@ type AppConfig struct {
 	IgnoreWatch      []string `yaml:"ignore_watch,omitempty" toml:"ignore_watch,omitempty"`
 	CronRestart      string   `yaml:"cron_restart,omitempty" toml:"cron_restart,omitempty"`
 	NoAutostart      bool     `yaml:"no_autostart,omitempty" toml:"no_autostart,omitempty"`
+
+	Config     string `yaml:"config,omitempty" toml:"config,omitempty"`           // config file passed to the app
+	ConfigFlag string `yaml:"config_flag,omitempty" toml:"config_flag,omitempty"` // flag token; defaults to "-config"
 }
 
 // Restart is an app's restart policy.
@@ -163,6 +166,11 @@ func Validate(c *Config) error {
 				return fmt.Errorf("app %q: directory %q does not exist", name, ac.Directory)
 			}
 		}
+		if ac.Config != "" {
+			if info, err := os.Stat(ac.Config); err != nil || info.IsDir() {
+				return fmt.Errorf("app %q: config file %q not found", name, ac.Config)
+			}
+		}
 		if _, err := durationMs(ac.KillTimeout); err != nil {
 			return fmt.Errorf("app %q: kill_timeout %q is not a valid duration", name, ac.KillTimeout)
 		}
@@ -227,6 +235,8 @@ func (ac AppConfig) toSpec(name string) ipc.AppSpec {
 		Watch:          ac.Watch,
 		IgnoreWatch:    ac.IgnoreWatch,
 		CronRestart:    ac.CronRestart,
+		ConfigFile:     ac.Config,
+		ConfigFlag:     ac.ConfigFlag,
 	}
 }
 

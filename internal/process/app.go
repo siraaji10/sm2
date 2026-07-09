@@ -187,7 +187,7 @@ func (a *app) launchLocked() error {
 		return err
 	}
 
-	cmd := exec.Command("sh", "-c", a.spec.Command)
+	cmd := exec.Command("sh", "-c", a.commandLine())
 	cmd.Dir = a.spec.Dir
 	cmd.Env = a.environ()
 	cmd.Stdout = stdout
@@ -573,6 +573,26 @@ func (a *app) setBaseEnv(env []string) {
 	a.mu.Lock()
 	a.baseEnv = env
 	a.mu.Unlock()
+}
+
+// commandLine returns the shell command to launch, with the optional config
+// file appended as "<flag> <path>" (e.g. `./app -config /etc/app.json`). The
+// flag token defaults to "-config" and the path is shell-quoted.
+func (a *app) commandLine() string {
+	if a.spec.ConfigFile == "" {
+		return a.spec.Command
+	}
+	flag := a.spec.ConfigFlag
+	if flag == "" {
+		flag = "-config"
+	}
+	return a.spec.Command + " " + flag + " " + shellQuote(a.spec.ConfigFile)
+}
+
+// shellQuote single-quotes s for safe use inside `sh -c`, escaping any embedded
+// single quotes.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
 }
 
 // humanBytes renders a byte count compactly (e.g. 18.4MB).
